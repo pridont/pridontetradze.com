@@ -12,25 +12,127 @@
   margin: 0;
 }
 
-.section__heading a {
+/* ---- Subsection headings (<h3>s, one margin row each, under their h2) ---- */
+.section__subheading {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem; /* 11px — one step under the h2 */
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Hairline leader from the heading to the column rule */
+.section__subheading::after {
+  content: "";
+  flex: 1 0 1rem;
+  height: 1px;
+  margin-left: 0.625rem;
+  background: var(--rule);
+}
+
+/* Row group: a heading + the prose it opens (built by articleLedger). On
+   desktop its cells sit straight in the section grid. */
+.section__row {
+  display: contents;
+}
+
+/* A section with subsections stacks extra rows; only its last row keeps the
+   bottom padding, the sub rows bring their own top padding. */
+.section__row:not(:last-child) > * {
+  padding-bottom: 0;
+}
+
+.section__index--sub {
+  padding-left: 1rem;
+  padding-right: 0;
+}
+
+.section__index--sub,
+.section__body--sub {
+  padding-top: 2.75rem;
+}
+
+/* Numbering: 03 — name / 03.1 name */
+.ledger > article {
+  counter-reset: h2 h3;
+}
+
+.section__heading.is-numbered {
+  counter-increment: h2;
+  counter-set: h3 0;
+}
+
+.section__heading.is-numbered::before {
+  content: counter(h2, decimal-leading-zero) " — ";
+}
+
+.section__subheading.is-numbered {
+  counter-increment: h3;
+}
+
+.section__subheading.is-numbered::before {
+  content: counter(h2, decimal-leading-zero) "." counter(h3);
+  flex: none;
+  margin-right: 0.5rem;
+}
+
+:is(.section__heading, .section__subheading) a {
   color: inherit;
   text-decoration: none;
 }
 
-.section__heading a:hover,
-.section__heading:focus-within {
+:is(.section__heading, .section__subheading) a:hover {
   color: var(--accent);
 }
 
-/* Highlight the section whose heading is the current anchor target */
-.section__heading:target {
+/* Active heading (keyboard focus, press, or the current anchor target): no
+   ring — the label lights up in accent ink, takes a 2px underline and a
+   blinking caret, and an h3's leader lights up with it. */
+:is(.section__heading, .section__subheading):is(:target, :active, :has(:focus-visible)) {
   color: var(--accent);
-  outline: 1px solid var(--accent);
-  outline-offset: 6px;
-  border-radius: 6px;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: none;
 }
-.section__heading:target a {
-  color: var(--accent);
+
+/* The heading draws the underline; the link inside mustn't add a second. */
+:is(.section__heading, .section__subheading) a:is(:focus-visible, :active) {
+  text-decoration: none;
+}
+
+:is(.section__heading, .section__subheading):is(:target, :has(:focus-visible)) a::after,
+.csl-entry:target:not(:has(.cite-back))::after,
+.csl-entry:target .cite-back::before {
+  content: "";
+  display: inline-block;
+  width: max(2px, 0.07em);
+  height: 0.92em;
+  margin-left: 0.22em;
+  vertical-align: -0.1em;
+  background: var(--accent);
+  animation: blink 1.1s step-end infinite;
+}
+
+.section__subheading:is(:target, :active, :has(:focus-visible))::after {
+  background: var(--accent);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.section__heading, .section__subheading) a::after,
+  .csl-entry::after,
+  .cite-back::before {
+    animation: none;
+  }
 }
 
 /* Desktop: pin the section heading in the margin while its section scrolls by.
@@ -39,6 +141,7 @@
    the sticky site header. */
 @media (min-width: 901px) {
   .section__heading,
+  .section__subheading,
   .section__eyebrow {
     position: sticky;
     top: 5.25rem;
@@ -108,6 +211,14 @@
 }
 
 /* ---- Prose ---- */
+/* Content links already wear the accent, so focus/press switches them to the
+   page's alternate accent — otherwise only the underline weight changes. */
+:is(.prose, .citation-box) a:is(:focus-visible, :active) {
+  color: var(--accent-alt) !important;
+  text-decoration-color: var(--accent-alt);
+  text-decoration-thickness: 2px;
+}
+
 .prose {
   max-width: 44rem;
   font-size: 1.1rem;
@@ -422,6 +533,34 @@
   color: var(--accent);
 }
 
+/* The source a citation jumped to lights up like an active heading: accent
+   ink, 2px underline, blinking caret at the end of the entry. */
+.csl-entry:target {
+  color: var(--accent);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: none;
+}
+
+/* "↩" back to where the reader jumped from (added by main.js on a citation
+   click). Inline-block so the entry's underline doesn't run through it; the
+   caret moves into it so it still sits right after the text. */
+.csl-entry .cite-back {
+  display: inline-block;
+  margin-left: 0.22em;
+  text-indent: 0;
+  color: var(--muted);
+}
+.csl-entry .cite-back:hover {
+  color: var(--accent);
+}
+.csl-entry:not(:target) .cite-back {
+  display: none;
+}
+.csl-entry .cite-back::before {
+  margin: 0 0.5rem 0 0;
+}
+
 /* ---- Cite this ---- */
 .citation-box {
   border: 1px solid var(--rule-strong);
@@ -451,6 +590,40 @@
   .article__back {
     flex: 1 0 100%;
     margin-bottom: 0.25rem;
+  }
+  /* Sticky headings, mobile edition. The row group becomes a block and the
+     index cell steps aside (display: contents), so each heading sticks
+     within its own row: one line under the site header, pushed out by the
+     next heading. A subheading's number says which section it belongs to. */
+  .section__row {
+    display: block;
+  }
+  .section__row > .section__index {
+    display: contents;
+  }
+  .section__row > .section__index > * {
+    position: sticky;
+    /* Tucks 2px under the 74px site header so no content shows between. */
+    top: 4.5rem;
+    z-index: 1;
+    margin-top: 0.9rem;
+    padding-block: 0.5rem;
+    background: var(--bg);
+  }
+  .section__row > .section__index--sub > * {
+    margin-top: 1.25rem;
+  }
+  .section__row > .section__body {
+    padding-top: 0.25rem;
+  }
+  /* Stacked above the prose, the margin labels read as headings: give them
+     a step up from their 12px / 11px desktop size. */
+  .section__heading,
+  .section__eyebrow {
+    font-size: 0.875rem;
+  }
+  .section__subheading {
+    font-size: 0.8125rem;
   }
 }
 
@@ -530,6 +703,22 @@
   }
   .section__eyebrow {
     display: none;
+  }
+  .section__subheading {
+    position: static;
+    font-family: sans-serif;
+    font-size: 13pt;
+    font-weight: 700;
+    letter-spacing: normal;
+    color: #000;
+    margin: 1rem 0 0.25rem;
+  }
+  .section__subheading::after {
+    display: none;
+  }
+  .section__index--sub,
+  .section__body--sub {
+    padding: 0;
   }
 
   .prose {
@@ -616,6 +805,7 @@
   }
 
   .section__heading,
+  .section__subheading,
   .prose h3,
   .prose h4 {
     break-after: avoid;

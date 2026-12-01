@@ -93,6 +93,7 @@
 
   /* Active page accent (green is the default / primary) */
   --accent: var(--green);
+  --accent-alt: var(--blue); /* focus/press colour for accent-coloured links */
   --accent-contrast: var(--ink-bg);
 
   /* ---- Syntax highlighting ------------------------------------------- */
@@ -180,10 +181,13 @@
 /* Non-post pages default to green; posts get their category's accent. */
 body.theme-tech {
   --accent: var(--green);
+  --accent-alt: var(--blue);
 }
 body.theme-academic {
   --accent: var(--blue);
+  --accent-alt: var(--green);
 }
 body.theme-personal {
   --accent: var(--plum);
+  --accent-alt: var(--green);
 }
