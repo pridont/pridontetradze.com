@@ -237,14 +237,43 @@ module.exports = function (eleventyConfig) {
 
     const parts = content.split(/(<h2\b[^>]*>[\s\S]*?<\/h2>)/g);
 
+    // Headings are numbered by CSS counters (03 — name, 03.1 name), unless the
+    // author already numbered them by hand ("## 5 Conditions…").
+    const numbered = !parts.some(
+      (p, i) => i % 2 && /^\s*\d/.test(p.replace(/<[^>]*>/g, "")),
+    );
+    const num = numbered ? " is-numbered" : "";
+
+    // Each heading and the prose it opens form one row group. On desktop the
+    // group is display: contents, so its two cells sit straight in the
+    // section grid; on mobile it is the block a sticky heading travels in, so
+    // the next heading pushes the previous one out. Each <h3> opens a group of
+    // its own: the heading in the margin (indented under its h2), its prose
+    // beside it.
+    const row = (index, body, sub = "") =>
+      '<div class="section__row">' +
+      `<div class="section__index${sub && " section__index--sub"}">${index}</div>` +
+      `<div class="section__body${sub && " section__body--sub"} prose">${body}</div>` +
+      "</div>";
+
+    const rows = (index, body) => {
+      const sub = body.split(/(<h3\b[^>]*>[\s\S]*?<\/h3>)/g);
+      let html = row(index, sub[0]);
+      for (let j = 1; j < sub.length; j += 2) {
+        const h3 = sub[j].replace(
+          /^<h3\b/,
+          `<h3 class="section__subheading${num}"`,
+        );
+        html += row(h3, sub[j + 1] || "", "sub");
+      }
+      return html;
+    };
+
     const intro = parts[0] || "";
     if (intro.replace(/<[^>]*>/g, "").trim().length > 0) {
       sections.push(
         '<section class="section">' +
-          '<div class="section__index">' +
-          '<p class="section__eyebrow" aria-hidden="true">intro</p>' +
-          "</div>" +
-          `<div class="section__body prose">${intro}</div>` +
+          rows('<p class="section__eyebrow" aria-hidden="true">intro</p>', intro) +
           "</section>",
       );
     }
@@ -252,14 +281,11 @@ module.exports = function (eleventyConfig) {
     for (let i = 1; i < parts.length; i += 2) {
       const heading = (parts[i] || "").replace(
         /^<h2\b/,
-        '<h2 class="section__heading"',
+        `<h2 class="section__heading${num}"`,
       );
       const body = parts[i + 1] || "";
       sections.push(
-        '<section class="section">' +
-          `<div class="section__index">${heading}</div>` +
-          `<div class="section__body prose">${body}</div>` +
-          "</section>",
+        '<section class="section">' + rows(heading, body) + "</section>",
       );
     }
 

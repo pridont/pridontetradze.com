@@ -67,11 +67,56 @@ a:hover {
   color: var(--accent-contrast);
 }
 
-/* ---- Focus ring -------------------------------------------------------- */
+/* ---- Focus + active states --------------------------------------------- */
+/* No rings on links: the type itself lights up. The ring stays as the
+   fallback for anything else focusable. */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 5px;
+}
+
+/* !important: state beats every per-component :hover colour. */
+a:focus-visible,
+a:active {
+  outline: none;
+  color: var(--accent) !important;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.28em;
+}
+
+/* Nav links: accent ink in mono [ brackets ], no underline */
+:is(.site-nav, .mobile-menu__nav) a:focus-visible,
+:is(.site-nav, .mobile-menu__nav) a:active {
+  position: relative;
+  text-decoration: none;
+}
+:is(.site-nav, .mobile-menu__nav) a:focus-visible::before,
+:is(.site-nav, .mobile-menu__nav) a:active::before {
+  content: "[";
+  position: absolute;
+  right: 100%;
+  margin-right: 0.3em;
+  font-family: var(--font-mono);
+}
+:is(.site-nav, .mobile-menu__nav) a:focus-visible::after,
+:is(.site-nav, .mobile-menu__nav) a:active::after {
+  content: "]";
+  position: absolute;
+  left: 100%;
+  margin-left: 0.3em;
+  font-family: var(--font-mono);
+}
+
+/* Buttons keep their own shape: a hairline halo, not a thick ring */
+button:focus-visible {
+  outline-width: 1px;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+button:active {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
 }
 
 /* ---- Container --------------------------------------------------------- */
